@@ -1,4 +1,5 @@
 from __future__ import annotations
+import os
 import random
 import sqlite3
 from datetime import datetime, timezone
@@ -26,6 +27,9 @@ def init_db():
 def event(name, detail):
     with db_connect() as db:
         db.execute("INSERT INTO events(recorded_at,event,detail) VALUES(?,?,?)",(now(),name,detail))
+
+# Initialize the SQLite tables when the app process starts (including Gunicorn).
+init_db()
 
 def tick():
     with lock:
@@ -106,5 +110,4 @@ def reset_demo():
     return jsonify({"ok":True})
 
 if __name__ == "__main__":
-    init_db()
-    app.run(host="127.0.0.1",port=5000,debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
